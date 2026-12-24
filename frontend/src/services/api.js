@@ -185,6 +185,39 @@ export async function fetchLoadSheddingApi(
 }
 
 /**
+ * Notifications APIs
+ */
+export async function fetchNotificationsApi(signal) {
+  const { data } = await api.get('/notifications', { signal });
+  return data;
+}
+
+export async function createNotificationApi(payload, signal) {
+  const { data } = await api.post('/notifications', payload, { signal });
+  return data;
+}
+
+export async function checkAlertsApi(signal) {
+  const { data } = await api.post('/notifications/check', {}, { signal });
+  return data;
+}
+
+export async function markNotificationReadApi(id, signal) {
+  const { data } = await api.patch(`/notifications/${id}/read`, {}, { signal });
+  return data;
+}
+
+export async function markAllNotificationsReadApi(signal) {
+  const { data } = await api.patch('/notifications/read-all', {}, { signal });
+  return data;
+}
+
+export async function deleteNotificationApi(id, signal) {
+  const { data } = await api.delete(`/notifications/${id}`, { signal });
+  return data;
+}
+
+/**
  * AI Agent Chat API
  */
 export async function askMeterMindAgent(question, context, history = [], signal) {

@@ -7,6 +7,7 @@ const Reading = require('./models/Reading');
 const Appliance = require('./models/Appliance');
 const SolarLog = require('./models/SolarLog');
 const Bill = require('./models/Bill');
+const Notification = require('./models/Notification');
 
 const DEMO_EMAIL = 'faizantechm@gmail.com';
 const DEMO_PASSWORD = 'demo-123456';
@@ -39,15 +40,18 @@ async function seedDemoUser({ reset = false } = {}) {
       Appliance.deleteMany({ userId: demoUser._id }),
       SolarLog.deleteMany({ userId: demoUser._id }),
       Bill.deleteMany({ userId: demoUser._id }),
+      Notification.deleteMany({ userId: demoUser._id }),
     ]);
   }
 
-  const [readingCount, applianceCount, solarCount, billCount] = await Promise.all([
-    Reading.countDocuments({ userId: demoUser._id }),
-    Appliance.countDocuments({ userId: demoUser._id }),
-    SolarLog.countDocuments({ userId: demoUser._id }),
-    Bill.countDocuments({ userId: demoUser._id }),
-  ]);
+  const [readingCount, applianceCount, solarCount, billCount, notifCount] =
+    await Promise.all([
+      Reading.countDocuments({ userId: demoUser._id }),
+      Appliance.countDocuments({ userId: demoUser._id }),
+      SolarLog.countDocuments({ userId: demoUser._id }),
+      Bill.countDocuments({ userId: demoUser._id }),
+      Notification.countDocuments({ userId: demoUser._id }),
+    ]);
 
   if (readingCount === 0) {
     await Reading.create({
@@ -123,6 +127,35 @@ async function seedDemoUser({ reset = false } = {}) {
         units: 232,
         costPKR: 11950,
         createdAt: new Date(now),
+      },
+    ]);
+  }
+
+  if (notifCount === 0) {
+    await Notification.insertMany([
+      {
+        userId: demoUser._id,
+        title: 'Slab Watch: 142 / 200 kWh Used',
+        message:
+          'You have 58 kWh left for 11 remaining days. Keep AC runtime trimmed to stay under Rs. 4,600.',
+        type: 'slab_warning',
+        isRead: false,
+      },
+      {
+        userId: demoUser._id,
+        title: 'Bill Spike Detected (+25% in Dec 2026)',
+        message:
+          'Gulshan Home jumped to 232 kWh (Rs. 11,950). Review anomalies in Bill Decoder.',
+        type: 'bill_spike',
+        isRead: false,
+      },
+      {
+        userId: demoUser._id,
+        title: 'Peak Solar Window: 11 AM – 3 PM',
+        message:
+          'Run your 1 HP water motor during midday sun to avoid pulling KE grid units.',
+        type: 'solar_tip',
+        isRead: true,
       },
     ]);
   }

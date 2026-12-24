@@ -11,6 +11,7 @@ const solarRoutes = require('./routes/solarRoutes');
 const agentRoutes = require('./routes/agentRoutes');
 const billRoutes = require('./routes/billRoutes');
 const loadshedRoutes = require('./routes/loadshedRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.use('/api/solar', auth, solarRoutes);
 app.use('/api/agent', auth, agentRoutes);
 app.use('/api/bills', auth, billRoutes);
 app.use('/api/loadshedding', auth, loadshedRoutes);
+app.use('/api/notifications', auth, notificationRoutes);
 
 // 404 Handler
 app.use((_req, res) => {
