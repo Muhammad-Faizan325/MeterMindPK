@@ -7,6 +7,7 @@ export const USER_STORAGE_KEY = 'metermind_auth_user';
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -62,6 +63,11 @@ export async function registerApi(payload) {
 
 export async function loginDemoApi() {
   const { data } = await api.post('/auth/demo');
+  return data;
+}
+
+export async function logoutApi() {
+  const { data } = await api.post('/auth/logout');
   return data;
 }
 

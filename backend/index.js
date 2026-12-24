@@ -1,6 +1,9 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
+const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 
 const { auth } = require('./middleware/auth');
@@ -14,8 +17,17 @@ const loadshedRoutes = require('./routes/loadshedRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 
-// CORS configured for local Vite dev, CLIENT_URL, and Vercel preview origins
+// Security Headers (Helmet) & Cookie Parser
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
+app.use(cookieParser());
+
+// CORS configured for local Vite dev, CLIENT_URL, and Vercel preview origins with credentials (HttpOnly cookies)
 const allowedOrigins = [
   'http://localhost:5173',
   'http://127.0.0.1:5173',
@@ -40,6 +52,26 @@ app.use(
 );
 
 app.use(express.json({ limit: '2mb' }));
+
+// Rate Limiting
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 250,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again shortly.' },
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many authentication attempts, please wait a few minutes.' },
+});
+
+app.use('/api', apiLimiter);
+app.use('/api/auth', authLimiter);
 
 // Healthcheck
 app.get('/api/health', (_req, res) => {

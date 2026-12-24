@@ -1,3 +1,7 @@
+const NodeCache = require('node-cache');
+
+const keReachCache = new NodeCache({ stdTTL: 600 }); // 10 min cache for KE portal HEAD check
+
 const KARACHI_AREA_PROFILES = {
   'Clifton / DHA': {
     lat: 24.8138,
@@ -173,20 +177,23 @@ async function getLoadSheddingSchedule(req, res) {
 
   const profile = KARACHI_AREA_PROFILES[resolvedArea];
 
-  let kePortalReachable = false;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4000);
+  let kePortalReachable = keReachCache.get('kePortalReachable');
+  if (kePortalReachable === undefined) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
 
-  try {
-    const keRes = await fetch(
-      'https://www.ke.com.pk/customer-services/load-shed-schedule/',
-      { method: 'HEAD', signal: controller.signal }
-    );
-    clearTimeout(timer);
-    kePortalReachable = keRes.ok;
-  } catch {
-    clearTimeout(timer);
-    kePortalReachable = false;
+    try {
+      const keRes = await fetch(
+        'https://www.ke.com.pk/customer-services/load-shed-schedule/',
+        { method: 'HEAD', signal: controller.signal }
+      );
+      clearTimeout(timer);
+      kePortalReachable = keRes.ok;
+    } catch {
+      clearTimeout(timer);
+      kePortalReachable = false;
+    }
+    keReachCache.set('kePortalReachable', kePortalReachable);
   }
 
   return res.status(200).json({

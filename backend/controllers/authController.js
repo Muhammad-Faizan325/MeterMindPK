@@ -6,7 +6,11 @@ const Reading = require('../models/Reading');
 const Appliance = require('../models/Appliance');
 const SolarLog = require('../models/SolarLog');
 const Bill = require('../models/Bill');
-const { getJwtSecret } = require('../middleware/auth');
+const {
+  getJwtSecret,
+  setAuthCookie,
+  clearAuthCookie,
+} = require('../middleware/auth');
 const { seedDemoUser } = require('../seed');
 
 function signToken(user) {
@@ -53,7 +57,7 @@ async function register(req, res) {
       return res.status(409).json({ error: 'An account with this email already exists.' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
@@ -62,6 +66,7 @@ async function register(req, res) {
     });
 
     const token = signToken(user);
+    setAuthCookie(res, token);
     return res.status(201).json({ token, user: formatUser(user) });
   } catch (err) {
     console.error('register error:', err.message);
@@ -95,6 +100,7 @@ async function login(req, res) {
     }
 
     const token = signToken(user);
+    setAuthCookie(res, token);
     return res.status(200).json({ token, user: formatUser(user) });
   } catch (err) {
     console.error('login error:', err.message);
@@ -114,6 +120,7 @@ async function loginDemo(_req, res) {
 
     const demoUser = await seedDemoUser({ reset: false });
     const token = signToken(demoUser);
+    setAuthCookie(res, token);
     return res.status(200).json({ token, user: formatUser(demoUser) });
   } catch (err) {
     console.error('loginDemo error:', err.message);
@@ -199,9 +206,19 @@ async function getAccountAnalytics(req, res) {
   }
 }
 
+/**
+ * POST /api/auth/logout
+ * Clears the HttpOnly JWT cookie.
+ */
+function logout(_req, res) {
+  clearAuthCookie(res);
+  return res.status(200).json({ loggedOut: true });
+}
+
 module.exports = {
   register,
   login,
   loginDemo,
+  logout,
   getAccountAnalytics,
 };

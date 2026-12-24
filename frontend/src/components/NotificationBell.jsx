@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   Bell,
   BellRing,
   CheckCheck,
+  FilePlus2,
   Loader2,
   Send,
   Sun,
@@ -50,10 +52,12 @@ function triggerBrowserPush(title, body) {
 }
 
 export default function NotificationBell({ variant = 'compact', collapsed = false }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isDemo } = useAuth();
   const { metrics } = useEnergy();
+  const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -177,8 +181,28 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
     }
   };
 
+  useEffect(() => {
+    if (!open) return;
+    const handleOutsideClick = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
   return (
-    <div className="relative">
+    <div ref={containerRef} className="relative">
       {variant === 'sidebar' ? (
         <button
           type="button"
@@ -189,7 +213,7 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
             collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
           } ${
             open
-              ? 'bg-[#003824] text-[#10B981] ring-1 ring-[#10B981]/30'
+              ? 'bg-[#141B2B] text-white ring-1 ring-[#293040]'
               : 'text-slate-400 hover:bg-[#141B2B] hover:text-slate-100'
           }`}
         >
@@ -225,11 +249,13 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
       )}
 
       {open && (
-        <div
-          className={`fixed inset-x-3 top-16 z-50 rounded-2xl border border-[#293040] bg-[#111827] shadow-2xl md:inset-x-auto md:top-20 md:w-96 ${
-            collapsed ? 'md:left-24' : 'md:left-68'
-          }`}
-        >
+        <>
+          <div
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px]"
+            aria-hidden="true"
+          />
+          <div className="fixed inset-x-3 top-16 z-50 flex max-h-[82vh] flex-col rounded-2xl border border-[#293040] bg-[#111827] shadow-2xl md:inset-y-4 md:right-4 md:left-auto md:top-4 md:max-h-none md:w-96">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[#293040] px-4 py-3">
             <div className="flex items-center gap-2">
@@ -262,7 +288,7 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
             </div>
           </div>
 
-          {/* Action Bar: Browser Push + Check Alerts + Send Test */}
+          {/* Action Bar: Browser Push + Check Alerts + Real Actions (or Send Test in Demo) */}
           <div className="flex flex-wrap items-center gap-2 border-b border-[#293040] bg-[#0B0F19]/60 px-4 py-2.5">
             {pushPerm === 'default' && (
               <button
@@ -286,27 +312,41 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
               )}
               Check Alerts
             </button>
-            <button
-              type="button"
-              onClick={handleSendTest}
-              disabled={checking}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#293040] bg-[#141B2B] px-2.5 py-1 text-[11px] font-semibold text-[#10B981] hover:bg-[#1e293b] disabled:opacity-50"
-            >
-              <Send className="h-3 w-3" />
-              Send Test
-            </button>
+            {isDemo ? (
+              <button
+                type="button"
+                onClick={handleSendTest}
+                disabled={checking}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#293040] bg-[#141B2B] px-2.5 py-1 text-[11px] font-semibold text-[#10B981] hover:bg-[#1e293b] disabled:opacity-50"
+              >
+                <Send className="h-3 w-3" />
+                Send Test
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  navigate('/bill-decoder');
+                }}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#10B981]/35 bg-[#003824] px-2.5 py-1 text-[11px] font-semibold text-[#10B981] hover:bg-[#003824]/80"
+              >
+                <FilePlus2 className="h-3 w-3" />
+                Add Bill Details
+              </button>
+            )}
           </div>
 
           {/* Notification List */}
-          <div className="max-h-80 space-y-2 overflow-y-auto p-3">
+          <div className="flex-1 space-y-2 overflow-y-auto p-3">
             {loading ? (
               <p className="py-6 text-center text-xs text-slate-400">
                 Loading notifications...
               </p>
             ) : notifications.length === 0 ? (
               <p className="py-6 text-center text-xs text-slate-400">
-                No notifications yet. Click &ldquo;Check Alerts&rdquo; or &ldquo;Send
-                Test&rdquo; above.
+                No notifications yet. Click &ldquo;Check Alerts&rdquo; to scan your
+                readings &amp; bills, or add bill details.
               </p>
             ) : (
               notifications.map((n) => {
@@ -356,6 +396,7 @@ export default function NotificationBell({ variant = 'compact', collapsed = fals
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

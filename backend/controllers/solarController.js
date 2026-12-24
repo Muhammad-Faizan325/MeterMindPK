@@ -1,5 +1,8 @@
+const NodeCache = require('node-cache');
 const connectDB = require('../config/db');
 const SolarLog = require('../models/SolarLog');
+
+const forecastCache = new NodeCache({ stdTTL: 900, checkperiod: 120 }); // 15 min TTL
 
 function mapWeatherCondition(weatherCode, cloudCover, rainMm) {
   const code = Number(weatherCode) || 0;
@@ -76,6 +79,12 @@ async function getForecast(req, res) {
   const systemKw = Math.max(0.1, Math.min(100, Number(req.query.systemKw) || 5));
   const efficiency = Math.max(0.3, Math.min(1, Number(req.query.efficiency) || 0.8));
 
+  const cacheKey = `solar:${systemKw}:${efficiency}`;
+  const cached = forecastCache.get(cacheKey);
+  if (cached) {
+    return res.status(200).json({ ...cached, cached: true });
+  }
+
   const url =
     'https://api.open-meteo.com/v1/forecast?latitude=24.86&longitude=67.01&forecast_days=14&daily=shortwave_radiation_sum,cloud_cover_mean,precipitation_sum,precipitation_probability_max,weather_code&timezone=Asia%2FKarachi';
 
@@ -127,13 +136,15 @@ async function getForecast(req, res) {
       };
     });
 
-    return res.status(200).json({
+    const payload = {
       location: 'Karachi, PK',
       systemKw,
       efficiency,
       source: 'open-meteo',
       forecast,
-    });
+    };
+    forecastCache.set(cacheKey, payload);
+    return res.status(200).json({ ...payload, cached: false });
   } catch (err) {
     clearTimeout(timer);
     console.warn('Open-Meteo fallback triggered:', err.message);

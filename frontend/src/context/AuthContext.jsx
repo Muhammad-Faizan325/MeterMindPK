@@ -4,6 +4,7 @@ import {
   USER_STORAGE_KEY,
   loginApi,
   loginDemoApi,
+  logoutApi,
   registerApi,
 } from '../services/api';
 
@@ -33,6 +34,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
     setAuthState({ token: null, user: null });
+    logoutApi().catch(() => {});
   }, []);
 
   useEffect(() => {

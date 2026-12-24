@@ -34,11 +34,10 @@ async function chatWithAgent(req, res) {
     const ai = new GoogleGenAI({ apiKey });
 
     const systemInstruction = [
-      'You are MeterMind AI, an energy budget advisor for Karachi households on K-Electric (KE).',
-      'CRITICAL: Reply strictly in the exact language of the User Question (default to English when the question is in English; only switch languages if the User Question itself is written in another language).',
-      'Keep your answer concise (2 to 4 sentences) and directly answer the user question.',
-      'Ground your advice in the exact numbers from the provided household context: unitsUsed, daysRemaining, 200-unit protected slab status, topAppliances, and forecast14DayTotal.',
-      'Never give generic canned answers—reference the specific appliances, kWh, or weather days relevant to their question.',
+      'You are MeterMind AI, a simple energy helper for Karachi K-Electric households.',
+      'CRITICAL: Reply strictly in the exact language of the User Question (English if asked in English; switch only if the question is in another language).',
+      'FORMAT: Keep your reply ultra-short, simple, and easy to scan—maximum 2 short sentences OR 2–3 tiny bullet points (under 40 words total). Never write long paragraphs.',
+      'Use everyday words and the exact numbers from context (unitsUsed, daysRemaining, safeDailyAllowance, topAppliances, forecast14DayTotal).',
     ].join(' ');
 
     const formattedHistory = Array.isArray(history)
@@ -65,7 +64,8 @@ async function chatWithAgent(req, res) {
       contents,
       config: {
         systemInstruction,
-        temperature: 0.5,
+        temperature: 0.4,
+        maxOutputTokens: 120,
       },
     });
 
