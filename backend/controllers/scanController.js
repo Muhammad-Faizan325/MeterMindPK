@@ -40,7 +40,7 @@ async function scanMeter(req, res) {
               },
             },
             {
-              text: 'Read the cumulative kWh electricity meter reading from this K-Electric / Pakistan electricity meter photo. Return only valid JSON matching the schema.',
+              text: 'Read the cumulative kWh electricity meter reading from this K-Electric / Pakistan electricity meter photo. If the image is NOT an electricity meter or the digits are blurry/unreadable, set isMeterImage to false and readingKwh to 0. Never guess or invent a reading. Return only valid JSON matching the schema.',
             },
           ],
         },
@@ -50,9 +50,13 @@ async function scanMeter(req, res) {
         responseSchema: {
           type: Type.OBJECT,
           properties: {
+            isMeterImage: {
+              type: Type.BOOLEAN,
+              description: 'True only if this is a clearly readable electricity meter.',
+            },
             readingKwh: {
               type: Type.NUMBER,
-              description: 'The cumulative kWh reading displayed on the meter.',
+              description: 'The cumulative kWh reading displayed on the meter (0 if unreadable).',
             },
             confidence: {
               type: Type.NUMBER,
@@ -63,17 +67,18 @@ async function scanMeter(req, res) {
               description: 'Short note about meter type or visibility.',
             },
           },
-          required: ['readingKwh', 'confidence', 'notes'],
+          required: ['isMeterImage', 'readingKwh', 'confidence', 'notes'],
         },
       },
     });
 
     const parsed = JSON.parse(response.text);
     const readingKwh = Number(parsed.readingKwh);
+    const confidence = Number(parsed.confidence) || 0;
 
-    if (Number.isNaN(readingKwh) || readingKwh < 0) {
+    if (!parsed.isMeterImage || confidence < 40 || Number.isNaN(readingKwh) || readingKwh <= 0) {
       return res.status(422).json({
-        error: 'Could not extract a valid numeric kWh reading from the image.',
+        error: 'Could not detect a clear electricity meter reading in this photo. Please upload a clearer photo of your meter.',
       });
     }
 
@@ -138,7 +143,7 @@ async function scanBill(req, res) {
               },
             },
             {
-              text: 'Analyze this K-Electric (KE) electricity bill photo. Extract the total bill in PKR, units billed, whether it is Protected (<=200 units) or Unprotected (>200 units), a plain-English summary, a concise Roman Urdu summary, a clear Urdu script (اردو) summary, any billing anomalies (e.g. high FPA, QTA, slab cliff jump, or estimated reading), and a polite formal complaint email draft to K-Electric.',
+              text: 'Analyze this K-Electric (KE) electricity bill photo. If the image is NOT a utility/electricity bill or is completely unreadable, set isBillImage to false. Otherwise set isBillImage to true and extract the total bill in PKR, units billed, whether it is Protected (<=200 units) or Unprotected (>200 units), a plain-English summary, a concise Roman Urdu summary, a clear Urdu script (اردو) summary, any billing anomalies (e.g. high FPA, QTA, slab cliff jump, or estimated reading), and a polite formal complaint email draft to K-Electric.',
             },
           ],
         },
@@ -148,6 +153,10 @@ async function scanBill(req, res) {
         responseSchema: {
           type: Type.OBJECT,
           properties: {
+            isBillImage: {
+              type: Type.BOOLEAN,
+              description: 'True only if the image is a readable electricity bill.',
+            },
             totalBillPKR: { type: Type.NUMBER },
             unitsBilled: { type: Type.NUMBER },
             billingType: {
@@ -179,6 +188,7 @@ async function scanBill(req, res) {
             },
           },
           required: [
+            'isBillImage',
             'totalBillPKR',
             'unitsBilled',
             'billingType',
@@ -193,6 +203,11 @@ async function scanBill(req, res) {
     });
 
     const parsed = JSON.parse(response.text);
+    if (!parsed.isBillImage) {
+      return res.status(422).json({
+        error: 'Could not read a valid K-Electric bill from this image. Please upload a clearer photo.',
+      });
+    }
 
     return res.status(200).json({
       ...parsed,
@@ -240,6 +255,11 @@ async function saveReading(req, res) {
 
     if (Number.isNaN(parsedReading) || parsedReading < 0) {
       return res.status(400).json({ error: 'Valid readingKwh (>= 0) is required.' });
+    }
+    if (parsedReading < parsedPrev) {
+      return res.status(400).json({
+        error: `Current reading (${parsedReading}) cannot be lower than previous reading (${parsedPrev}).`,
+      });
     }
 
     if (!process.env.MONGO_URI) {

@@ -1,9 +1,11 @@
+import { TARIFF_CONFIG } from '../config/tariffConfig.js';
+
 /**
  * K-Electric (KE) Tariff & 200-Unit Protected Slab Calculator
  * Helps Karachi households avoid the >200-unit unprotected slab cliff.
  */
 
-export const PROTECTED_SLAB_LIMIT = 200;
+export const PROTECTED_SLAB_LIMIT = TARIFF_CONFIG.protectedSlabLimit;
 
 /**
  * Calculate total units consumed between previous and current meter readings.
@@ -37,32 +39,26 @@ export function calculateSafeDailyAllowance(
 }
 
 /**
- * Estimate monthly K-Electric bill in PKR.
- * Reflects KE's sharp tariff cliff:
- * - Protected (<= 200 units): ~Rs. 18–23/unit effective -> max ~Rs. 4,600
- * - Unprotected (> 200 units): All units re-rated at higher non-protected slabs + surcharges -> Rs. 10,500+
+ * Estimate monthly K-Electric bill in PKR using TARIFF_CONFIG.
  */
 export function estimateBillPKR(units) {
   const u = Math.max(0, Number(units) || 0);
   if (u === 0) return 0;
 
-  if (u <= 100) {
-    // Protected 1-100 slab + fixed/taxes
-    return Math.round(u * 17.5 + 250);
+  const { tier1, tier2, unprotected } = TARIFF_CONFIG;
+
+  if (u <= tier1.maxUnits) {
+    return Math.round(u * tier1.ratePKR + tier1.fixedChargePKR);
   }
 
-  if (u <= 200) {
-    // Protected 101-200 slab: capped around ~Rs. 4,600 at 200 units
-    const first100 = 100 * 17.5;
-    const nextUnits = (u - 100) * 24.5;
-    return Math.round(first100 + nextUnits + 400);
+  if (u <= tier2.maxUnits) {
+    const firstTier = tier1.maxUnits * tier1.ratePKR;
+    const nextUnits = (u - tier1.maxUnits) * tier2.ratePKR;
+    return Math.round(firstTier + nextUnits + tier2.fixedChargePKR);
   }
 
-  // Unprotected cliff (>200 units): loses protected status retroactively
-  // Jumps sharply to ~Rs. 10,500+ at 201 units and scales steeply thereafter
-  const baseCliff = 10500;
-  const extraUnits = u - 201;
-  return Math.round(baseCliff + extraUnits * 48.5);
+  const extraUnits = u - unprotected.cliffStartUnits;
+  return Math.round(unprotected.baseCliffPKR + extraUnits * unprotected.marginalRatePKR);
 }
 
 /**
@@ -80,13 +76,13 @@ export function calculateApplianceMonthlyKwh(watts, hoursPerDay, quantity = 1) {
  * Estimate monthly PKR impact of an appliance based on whether household is in protected or unprotected tier.
  */
 export function estimateApplianceMonthlyPKR(monthlyKwh, isUnprotected = false) {
-  const rate = isUnprotected ? 48.5 : 23.0;
+  const { protectedPKRPerKwh, unprotectedPKRPerKwh } = TARIFF_CONFIG.applianceRates;
+  const rate = isUnprotected ? unprotectedPKRPerKwh : protectedPKRPerKwh;
   return Math.round((Number(monthlyKwh) || 0) * rate);
 }
 
 /**
- * Project how many days until the 200-unit slab is crossed at the current burn rate,
- * and return a human-readable projected crossing date string.
+ * Project how many days until the protected slab limit is crossed (> limit, not <= limit).
  */
 export function projectSlabCrossing(
   unitsUsed,
@@ -94,14 +90,16 @@ export function projectSlabCrossing(
   daysRemaining,
   limit = PROTECTED_SLAB_LIMIT
 ) {
-  const remainingUnits = limit - (Number(unitsUsed) || 0);
+  const u = Number(unitsUsed) || 0;
+  const remainingUnits = limit - u;
 
-  if (remainingUnits <= 0) {
+  // Strictly > limit (e.g., 201+ is crossed; 199 and 200 are NOT crossed)
+  if (u > limit) {
     return {
       willCross: true,
       alreadyCrossed: true,
       daysUntilCross: 0,
-      projectedEndUnits: Math.round(unitsUsed + dailyBurnRate * daysRemaining),
+      projectedEndUnits: Math.round(u + dailyBurnRate * daysRemaining),
       label: 'Slab Crossed',
     };
   }
@@ -111,14 +109,14 @@ export function projectSlabCrossing(
       willCross: false,
       alreadyCrossed: false,
       daysUntilCross: Infinity,
-      projectedEndUnits: unitsUsed,
-      label: 'Safe (No usage)',
+      projectedEndUnits: u,
+      label: 'Safe this cycle',
     };
   }
 
   const daysUntilCross = remainingUnits / dailyBurnRate;
-  const projectedEndUnits = Math.round(unitsUsed + dailyBurnRate * daysRemaining);
-  const willCross = daysUntilCross <= daysRemaining;
+  const projectedEndUnits = Math.round(u + dailyBurnRate * daysRemaining);
+  const willCross = projectedEndUnits > limit;
 
   const targetDate = new Date();
   targetDate.setDate(targetDate.getDate() + Math.ceil(daysUntilCross));
@@ -137,12 +135,13 @@ export function projectSlabCrossing(
 }
 
 /**
- * Get visual status tier ('safe' | 'caution' | 'danger') for the 200-unit shield.
+ * Get visual status tier ('safe' | 'caution' | 'danger') for the protected slab shield.
  */
 export function getShieldStatus(unitsUsed, limit = PROTECTED_SLAB_LIMIT) {
-  const ratio = (Number(unitsUsed) || 0) / limit;
-  if (ratio > 1) return 'danger';
-  if (ratio >= 0.75) return 'caution';
+  const u = Number(unitsUsed) || 0;
+  if (u > limit) return 'danger';
+  const ratio = u / limit;
+  if (ratio >= TARIFF_CONFIG.cautionThresholdRatio) return 'caution';
   return 'safe';
 }
 

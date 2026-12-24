@@ -40,20 +40,36 @@ export default function Dashboard() {
   const [manualInput, setManualInput] = useState('');
   const [prevInput, setPrevInput] = useState('');
   const [dayInput, setDayInput] = useState('1');
+  const [readingError, setReadingError] = useState('');
 
   const handleQuickReadingUpdate = (e) => {
     e.preventDefault();
+    setReadingError('');
     const val = Number(manualInput);
-    if (Number.isNaN(val) || val < 0) return;
+    if (Number.isNaN(val) || val < 0) {
+      setReadingError('Please enter a valid non-negative kWh reading.');
+      return;
+    }
 
     if (!metrics.hasReading) {
       const prevVal = prevInput !== '' ? Number(prevInput) : 0;
       const dayVal = Number(dayInput) || 1;
-      if (val < prevVal) return;
+      if (val < prevVal) {
+        setReadingError(
+          `Current reading (${val} kWh) cannot be lower than previous reading (${prevVal} kWh).`
+        );
+        return;
+      }
       updateMeterReading(val, 'manual', prevVal, dayVal);
       setManualModalOpen(false);
     } else {
-      if (val < (prevReading ?? 0)) return;
+      const minPrev = prevReading ?? 0;
+      if (val < minPrev) {
+        setReadingError(
+          `Current reading (${val} kWh) cannot be lower than previous reading (${minPrev} kWh).`
+        );
+        return;
+      }
       updateMeterReading(val, 'manual');
     }
     setManualInput('');
@@ -117,7 +133,10 @@ export default function Dashboard() {
               </button>
               <button
                 type="button"
-                onClick={() => setManualModalOpen(true)}
+                onClick={() => {
+                  setReadingError('');
+                  setManualModalOpen(true);
+                }}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#293040] bg-[#141B2B] px-5 py-2.5 text-sm font-semibold text-slate-200 transition hover:bg-[#1e293b]"
               >
                 Enter Reading Manually (Optional)
@@ -278,9 +297,11 @@ export default function Dashboard() {
                 <input
                   type="number"
                   value={manualInput}
-                  onChange={(e) => setManualInput(e.target.value)}
+                  onChange={(e) => {
+                    setReadingError('');
+                    setManualInput(e.target.value);
+                  }}
                   placeholder={`Update meter reading (current: ${currentReading} kWh)`}
-                  min={prevReading ?? 0}
                   className="flex-1 rounded-xl border border-[#293040] bg-[#141B2B] px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:border-[#10B981] focus:outline-none"
                 />
                 <button
@@ -291,6 +312,11 @@ export default function Dashboard() {
                   Log Reading
                 </button>
               </form>
+              {readingError && (
+                <p className="rounded-xl border border-[#EF4444]/40 bg-[#68000A]/70 px-3.5 py-2 text-xs text-red-200">
+                  {readingError}
+                </p>
+              )}
             </div>
           </div>
         )}
@@ -480,6 +506,12 @@ export default function Dashboard() {
                   className="mt-1 w-full rounded-xl border border-[#293040] bg-[#0B0F19] px-3.5 py-2.5 text-sm text-white tabular-nums focus:border-[#10B981] focus:outline-none"
                 />
               </div>
+
+              {readingError && (
+                <p className="rounded-xl border border-[#EF4444]/40 bg-[#68000A]/70 px-3.5 py-2 text-xs text-red-200">
+                  {readingError}
+                </p>
+              )}
 
               <div className="flex items-center justify-end gap-2.5 pt-2">
                 <button

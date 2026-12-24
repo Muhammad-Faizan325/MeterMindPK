@@ -2,7 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, Loader2, Send, X } from 'lucide-react';
 import { useEnergy } from '../context/EnergyContext';
 import { askMeterMindAgent } from '../services/api';
-import { formatPKR } from '../utils/tariffCalc';
+import {
+  PROTECTED_SLAB_LIMIT,
+  formatPKR,
+} from '../utils/tariffCalc';
+import { TARIFF_CONFIG } from '../config/tariffConfig';
 import chatbotIcon from '../assets/Gemini_Generated_Image_c49f4b35ebd6e0ab.jpeg';
 
 const QUICK_PROMPTS = [
@@ -13,22 +17,25 @@ const QUICK_PROMPTS = [
 
 function buildOfflineFallbackReply(question, context) {
   const q = question.toLowerCase();
+  if (context.hasReading === false || context.currentReading === null) {
+    return 'No meter reading is logged yet. Scan your meter photo or enter a reading on the Dashboard first.';
+  }
   const { unitsUsed, safeDailyAllowance, daysRemaining, forecastSummary } = context;
-  const remainingToSlab = Math.max(0, 200 - unitsUsed);
+  const remainingToSlab = Math.max(0, PROTECTED_SLAB_LIMIT - unitsUsed);
 
   if (q.includes('ac')) {
     const canRunHours = Math.max(0, Math.floor(safeDailyAllowance / 1.35));
-    return `You are at ${unitsUsed}/200 kWh with ${remainingToSlab} kWh left for ${daysRemaining} days (safe allowance: ${safeDailyAllowance} kWh/day). A 1.5T inverter AC at 26°C uses ~1.35 kWh/hr, so you can safely run it for about ${canRunHours} hour(s) tonight without risking the 200-unit cliff.`;
+    return `You are at ${unitsUsed}/${PROTECTED_SLAB_LIMIT} kWh with ${remainingToSlab} kWh left for ${daysRemaining} days (safe allowance: ${safeDailyAllowance} kWh/day). Run a 1.5T inverter AC at 26°C for ~${canRunHours} hr(s) tonight.`;
   }
 
   if (q.includes('water motor') || q.includes('motor')) {
     const bestDay = [...(forecastSummary || [])].sort((a, b) => b.kwh - a.kwh)[0];
     return bestDay
-      ? `Run your 1 HP water motor during peak solar hours (11 AM – 3 PM) on ${bestDay.day}, which has the highest forecast at ${bestDay.kwh} kWh so solar covers the surge instead of KE grid units.`
-      : `Run your water motor between 11 AM and 3 PM when solar generation is at its peak so you avoid pulling grid units.`;
+      ? `Run your water motor during peak solar (11 AM–3 PM) on ${bestDay.day} (${bestDay.kwh} kWh forecast) to avoid KE grid draw.`
+      : `Run your water motor between 11 AM and 3 PM when solar generation peaks.`;
   }
 
-  return `You've used ${unitsUsed} kWh so far, leaving ${remainingToSlab} kWh across ${daysRemaining} remaining days (${safeDailyAllowance} kWh/day budget). Keeping AC at 26°C and shifting heavy loads to midday solar helps keep your bill near ${formatPKR(4600)} instead of jumping past Rs. 10,500+.`;
+  return `You've used ${unitsUsed}/${PROTECTED_SLAB_LIMIT} kWh (${remainingToSlab} kWh buffer for ${daysRemaining} days, ${safeDailyAllowance} kWh/day budget) to stay near ${formatPKR(TARIFF_CONFIG.tier2.approxMaxBillPKR)} instead of Rs. ${TARIFF_CONFIG.unprotected.baseCliffPKR.toLocaleString('en-PK')}+.`;
 }
 
 export default function AgentDrawer() {
@@ -66,6 +73,7 @@ export default function AgentDrawer() {
         ) / 10;
 
       const contextPayload = {
+        hasReading: metrics.hasReading,
         currentReading,
         prevReading,
         unitsUsed: metrics.unitsUsed,
@@ -73,7 +81,7 @@ export default function AgentDrawer() {
         daysRemaining: metrics.daysRemaining,
         safeDailyAllowance: metrics.safeDailyAllowance,
         projectedUnits: metrics.crossing.projectedEndUnits,
-        isProtected: metrics.unitsUsed <= 200,
+        isProtected: metrics.unitsUsed <= PROTECTED_SLAB_LIMIT,
         systemKw: solarData?.systemKw ?? 0,
         forecast14DayTotal,
         topAppliances: appliances.slice(0, 5).map((a) => ({

@@ -2,19 +2,23 @@ const connectDB = require('../config/db');
 const Bill = require('../models/Bill');
 
 function annotateSpikes(bills) {
-  // bills sorted newest first; compare each bill to the immediately older one for same location (or overall)
+  // bills sorted newest first; compare each bill ONLY to the previous bill for the SAME location
   return bills.map((bill, idx) => {
-    const prev =
-      bills.slice(idx + 1).find((b) => b.locationName === bill.locationName) ||
-      bills[idx + 1];
+    const locKey = String(bill.locationName || '').trim().toLowerCase();
+    const prev = bills
+      .slice(idx + 1)
+      .find((b) => String(b.locationName || '').trim().toLowerCase() === locKey);
 
     if (!prev || prev.units <= 0 || prev.costPKR <= 0) {
       return { ...bill, isSpike: false, unitDeltaPct: 0, costDeltaPct: 0 };
     }
 
-    const unitDeltaPct = Math.round(((bill.units - prev.units) / prev.units) * 100);
-    const costDeltaPct = Math.round(((bill.costPKR - prev.costPKR) / prev.costPKR) * 100);
-    const isSpike = unitDeltaPct > 20 || costDeltaPct > 20;
+    const rawUnitPct = ((bill.units - prev.units) / prev.units) * 100;
+    const rawCostPct = ((bill.costPKR - prev.costPKR) / prev.costPKR) * 100;
+    const unitDeltaPct = Math.round(rawUnitPct);
+    const costDeltaPct = Math.round(rawCostPct);
+    // Flag rises strictly above 20% only (20% -> false, >20% -> true)
+    const isSpike = rawUnitPct > 20 || rawCostPct > 20;
 
     return {
       ...bill,
@@ -25,6 +29,8 @@ function annotateSpikes(bills) {
     };
   });
 }
+
+module.exports.annotateSpikes = annotateSpikes;
 
 /**
  * GET /api/bills

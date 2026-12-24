@@ -42,7 +42,7 @@ export default function CliffSimulator() {
   const sim = useMemo(() => {
     const daysRem = Math.max(1, metrics.daysRemaining || 10);
     const currentUnits = metrics.unitsUsed || 0;
-    const baseDaily = metrics.burnRate || 6;
+    const baseDaily = metrics.hasReading ? metrics.burnRate : 0;
 
     // Extra AC load (~1.35 kW) + Water Motor/Laundry (~0.9 kWh per active day)
     const acDailyKwh = extraAcHours * 1.35;

@@ -1,132 +1,141 @@
 # MeterMind PK — Complete User Guide
 
-Welcome to **MeterMind PK**, your smart electricity budget, K-Electric (KE) 200-unit slab protection, and solar tracking assistant for Karachi households.
+Welcome to **MeterMind PK**, your smart electricity budget, K-Electric (KE) 200-unit slab protection, solar forecasting, and load-shedding assistant for Karachi households.
 
 ---
 
 ## 1. Creating an Account or Trying the Demo
 
-When you open **MeterMind PK**, you will see the **Sign In** screen (`/login`). You have two ways to start:
+When you open **MeterMind PK**, you start on the **Sign In** page (`/login`).
 
-### Option A: Create Your Own Account (Starts Fresh)
-1. Click **Create one** at the bottom of the Sign In screen (or go to `/register`).
-2. Enter your **Full Name**, **Email**, and a **Password** (at least 6 characters).
+### Option A: Create Your Own Account (Starts Empty)
+1. Click **Create one** on the Sign In page (or open `/register`).
+2. Enter your **Full Name**, **Email**, and **Password** (minimum 6 characters).
 3. Click **Create Account**.
-4. Your new account starts **completely empty** with your own private data.
+4. Your account starts completely empty with your own private data.
 
 ### Option B: Try the Demo Account (Instant Preview)
-1. On either the **Sign In** or **Create Account** screen, click **Try Demo / Test App**.
-2. You will be logged straight into a sample Karachi household with pre-loaded meter readings, appliances, solar data, and sample bills so you can test every feature right away.
-3. A **"Demo Mode — Testing Account"** badge will appear in the sidebar while you are in demo mode.
+1. On the **Sign In** or **Create Account** page, click **Try Demo / Test App**.
+2. You will be logged straight into a sample Karachi household with pre-loaded meter readings, appliances, solar logs, sample bills, and notifications.
+3. On the **Account** page (`/account`), a **"Demo Testing Account"** badge identifies the demo session.
 
 ---
 
-## 2. Dashboard — Your 200-Unit Slab Shield (`/`)
+## 2. Navigation & Sidebar
 
-In Karachi, crossing **200 units** on a K-Electric bill moves your household from the **Protected** slab (around Rs. 4,600 max) to the **Unprotected** slab (jumping to Rs. 10,500+ for 6 months). The Dashboard helps you stay safely below 200 units.
+- **Desktop:** Use the left sidebar to switch between **Dashboard**, **Appliances**, **Solar Hub**, **Bill Decoder**, **Load Shedding**, **Account**, and **Notifications**. Click the **`<` / `>`** toggle button on the sidebar edge to collapse or expand it anytime.
+- **Mobile:** Use the bottom navigation bar (**Home**, **Devices**, **Solar**, **Bills**, **Outages**, **Account**) and the **Notifications** bell in the top bar.
 
-### Step 1: Activate Your Shield (First-Time Users)
-If you created a new account, your Dashboard will show **"Activate Your 200-Unit Shield"**. You can add your first meter reading in two ways:
+---
+
+## 3. Dashboard — Your 200-Unit Slab Shield (`/`)
+
+In Karachi, crossing **200 units** on a K-Electric bill moves your home from the **Protected** slab (~Rs. 4,600 max) to the **Unprotected** slab (Rs. 10,500+ for 6 months).
+
+### Step 1: Activate Your Shield
+If you have not logged a reading yet, you will see **"Activate Your 200-Unit Shield"** with two choices:
 - **Scan Meter Photo (Recommended):**
   1. Click **Scan Meter Photo**.
-  2. Upload or take a clear picture of your KE digital or dial meter.
-  3. Click **Extract Reading with AI** — the app reads your kWh number automatically.
-  4. Check or edit the number if needed, then click **Save to Dashboard**.
+  2. Upload or take a clear photo of your KE meter display.
+  3. Click **Extract Reading with AI** to read your kWh automatically.
+  4. Review/edit the number if needed and click **Save to Dashboard**.
 - **Enter Reading Manually (Optional):**
   1. Click **Enter Reading Manually (Optional)** to open the popup.
-  2. Enter your **Previous Reading (kWh)** (from last month's bill), **Current Reading (kWh)** (on your meter today), and **Current Billing Day (1–30)**.
+  2. Enter your **Previous Reading (kWh)**, **Current Reading (kWh)**, and **Current Billing Day (1–30)**.
   3. Click **Activate Shield**.
 
-### Step 2: Read Your Shield & Metrics
-Once active, you will see:
-- **Cycle Usage Gauge:** Shows how many units you have used out of 200 kWh (`Green` = Safe, `Amber` = Approaching cliff, `Red` = Crossed 200 units).
-- **Burn Rate:** Your average units used per day (`kWh/d`).
-- **Safe Budget:** How many units per day you can safely use for the rest of the month without crossing 200.
-- **Est. Bill:** Your estimated bill in PKR based on current usage.
-- **Projection:** Tells you if you are **"Safe this cycle"** or the exact day you might cross 200 units.
-- **Quick Update Box:** Anytime you check your meter again, type the new reading in **Update meter reading** and click **Log Reading**.
+### Step 2: Monitor Your Usage
+Once active, the Dashboard displays:
+- **Cycle Usage Gauge:** Units used out of 200 kWh (`Green` = Safe, `Amber` = Caution, `Red` = Over 200).
+- **Burn Rate:** Average daily consumption (`kWh/d`).
+- **Safe Budget:** Daily kWh limit to stay under 200 units.
+- **Est. Bill:** Estimated current bill in PKR.
+- **Projection:** Shows **"Safe this cycle"** or the projected date you will cross 200 units.
+- **Update Meter Reading:** Type any new reading at the bottom of the card and click **Log Reading**.
 
 ---
 
-## 3. "What-If 201" Cliff-Edge Simulator (On Dashboard)
+## 4. "What-If 201" Cliff-Edge Simulator (On Dashboard)
 
-Right below the 200-Unit Shield card is the **"What-If 201" Cliff-Edge Simulator**. Use it to test changes before they happen on your bill:
-1. Move the **Extra AC / Heavy Load Hours per Day** slider (`0` to `12 hrs/day`).
-2. Move the **Water Motor / Laundry Days Left** slider (`0` to `15 days`).
-3. Move the **Daytime Solar Offset %** slider (`0%` to `100%`) if you have solar panels.
-4. Watch **Projected Month-End Units**, **Projected Bill**, and the status badge update live:
-   - **Protected Status SAFE** (Green): You stay at or under 200 units.
-   - **CLIFF BREACH** (Red): Shows how many units over 200 you will go, the exact day you will cross, and how much extra PKR you would lose.
-5. If you see a **CLIFF BREACH**, click **Generate Survival Plan** to get a 3-step cutback plan. You can also click **Send to AI Agent** to ask the chatbot for advice on following that plan.
+Below the Shield card, use the **"What-If 201" Cliff-Edge Simulator** to test changes before they hit your bill:
+1. Adjust **Extra AC / Heavy Load Hours per Day** (`0` to `12 hrs/day`).
+2. Adjust **Water Motor / Laundry Days Left** (`0` to `15 days`).
+3. Adjust **Daytime Solar Offset %** (`0%` to `100%`).
+4. See **Projected Month-End Units**, **Projected Bill**, and **PKR Lost to Cliff** update live.
+5. If a **CLIFF BREACH** is predicted, click **Generate Survival Plan** for a 3-step cutback plan, then click **Send to AI Agent** for quick advice.
 
 ---
 
-## 4. Appliance Load Tracker (`/appliances`)
+## 5. Appliance Load Tracker (`/appliances`)
 
-Find out which home appliances use the most electricity and cost you the most money:
-1. Go to **Appliances** in the menu (`Devices` on mobile).
-2. Click a quick preset (like **+ 1.5T Inverter AC**, **+ Water Motor (1 HP)**, **+ Refrigerator**, **+ Electric Iron**) or type your own **Appliance Name**, **Watts (W)**, **Hours / Day**, and **Quantity**.
-3. Check the live monthly kWh and PKR preview, then click **Add**.
-4. Scroll down to **Top Money-Saving Changes** — your appliances are automatically ranked from **#1 highest savings** down, showing simple habits (like cutting AC runtime or shifting the water motor to peak sun) and how many Rupees per month each change saves.
-5. Click the trash icon next to any appliance to remove it.
+1. Go to **Appliances** (`Devices` on mobile).
+2. Use a quick preset (**+ 1.5T Inverter AC**, **+ Water Motor (1 HP)**, **+ Refrigerator**, **+ Electric Iron**) or enter your own **Appliance Name**, **Watts (W)**, **Hours / Day**, and **Quantity**, then click **Add**.
+3. Scroll to **Top Money-Saving Changes** to see your appliances ranked from **#1 highest monthly PKR savings** down, with practical tips like trimming AC hours or shifting motors to peak solar.
 
 ---
 
-## 5. Karachi Solar Hub (`/solar`)
+## 6. Karachi Solar Hub (`/solar`)
 
-Track your rooftop solar generation and plan heavy chores around Karachi's weather:
 1. Go to **Solar Hub** (`Solar` on mobile).
-2. If it is your first visit, enter your **Solar System Size (kW)** (e.g., `5`) and click **Load Forecast**.
-3. View your **Generated Today**, **Used Today**, and **Net Export / Surplus** cards.
-4. Switch between **7-Day** and **14-Day** forecast views:
-   - **Amber bars** = Sunny / Partly Cloudy days (best solar output)
-   - **Slate bars** = Cloudy days
-   - **Blue bars** = Rainy days
-5. Check the **Peak Solar Day** tip (best day to run water motors/laundry) and **Weather Advisory** (warns you when cloudy/rainy days are ahead so you protect your 200-unit grid buffer).
-6. Use **Log Today's Solar Output** at the bottom to save your daily generated and used kWh.
+2. Enter your **Solar System Size (kW)** (e.g., `5`) and click **Load Forecast**.
+3. View **Generated Today**, **Used Today**, and **Net Export / Surplus**.
+4. Toggle between **7-Day** and **14-Day** weather & solar yield forecasts:
+   - **Amber** = Sunny / Partly Cloudy
+   - **Slate** = Cloudy
+   - **Blue** = Rainy
+5. Check the **Peak Solar Day** tip and **Weather Advisory** (alerts you when cloudy/rainy days are ahead).
+6. Use **Log Today's Solar Output** to save your daily solar stats.
 
 ---
 
-## 6. KE Bill Decoder & Bills Ledger (`/bill-decoder`)
+## 7. KE Bill Decoder & Bills Ledger (`/bill-decoder`)
 
-Understand every charge on your K-Electric bill and catch sudden bill spikes:
+### Decode a KE Bill Photo
+1. Go to **Bill Decoder** (`Bills` on mobile) and upload a photo of your KE bill.
+2. Click **Decode Bill with AI**.
+3. Switch between **English**, **Roman Urdu**, and **اردو** using the summary toggle.
+4. Review **Detected Billing Anomalies**, the itemized **Breakdown**, and click **Copy Draft** for a ready-to-send KE complaint email.
+5. Click **Save to Bills Ledger** to store the bill in your history.
 
-### Decode a Bill Photo
-1. Go to **Bill Decoder** (`Bills` on mobile).
-2. Click **Select KE Bill Image** and upload a photo of your KE bill.
-3. Click **Decode Bill with AI**.
-4. Switch between **English**, **Roman Urdu**, and **اردو** using the one-click toggle to read your bill summary in your preferred language.
-5. Review **Detected Billing Anomalies** (such as FPA, QTA, or slab jumps) and the itemized **Breakdown**.
-6. Click **Save to Bills Ledger** to store this bill in your history, or click **Copy Draft** to copy a ready-to-send complaint email for K-Electric.
-
-### Track Monthly Spikes (Bills Ledger)
-1. Scroll to **Bills Ledger & Spike Detection**.
-2. Add bills manually by choosing **Location Name**, **Type** (`Home`, `Campus`, or `Hospital`), **Month**, **Units (kWh)**, and **Cost (PKR)**, then click **Add**.
-3. MeterMind PK automatically compares consecutive months and flags any jump **greater than 20%** with a red **SPIKE** badge.
+### Bills Ledger & Spike Detection
+1. Add bills manually under **Bills Ledger & Spike Detection** with **Location Name**, **Type** (`Home`, `Campus`, `Hospital`), **Month**, **Units (kWh)**, and **Cost (PKR)**.
+2. MeterMind PK compares consecutive months and flags any jump **over 20%** with a red **SPIKE** badge.
 
 ---
 
-## 7. KE Load Shedding Schedule (`/load-shedding`)
+## 8. KE Load Shedding Schedule (`/load-shedding`)
 
-Check Karachi outage timings by neighborhood or GPS location:
 1. Go to **Load Shedding** (`Outages` on mobile).
-2. Click **Use My Location** to automatically match your nearest Karachi zone, or pick your area from the **Karachi Neighborhood / Area** dropdown.
-3. View your **Feeder Category** (Low-Loss/Exempt, Medium-Loss, or High-Loss), total daily outage hours, and exact **Scheduled Outage Windows**.
-4. *(Optional)* Enter your **13-Digit KE Account #** and click **Copy SMS** to copy the exact `LS <Account#>` text to send to **8119** (or call **118** / click **KE Official Portal** for live feeder details).
+2. Click **Use My Location** to detect your nearest Karachi zone automatically, or choose an area from the **Karachi Neighborhood / Area** dropdown.
+3. View your **Feeder Category**, total daily outage hours, and **Scheduled Outage Windows**.
+4. *(Optional)* Enter your **13-Digit KE Account #** and click **Copy SMS** to send `LS <Account#>` to **8119** (or call **118** / open **KE Official Portal**).
 
 ---
 
-## 8. Ask MeterMind AI (Floating Chatbot)
+## 9. Notifications Drawer
 
-Need quick advice anytime?
-1. Click the floating **MeterMind AI** icon in the bottom-right corner.
-2. Tap a quick prompt like *"Can I run the AC tonight?"*, *"How do I stay under 200 units?"*, or *"Best day for water motor?"*, or type your own question in **English** or **Roman Urdu**.
-3. The AI replies using your actual meter reading, remaining days, appliances, and 14-day solar forecast.
+1. Click **Notifications** in the sidebar (or the bell icon at the top on mobile) to open the slide-over panel.
+2. Click **Enable Browser Push** to allow desktop/mobile alert popups.
+3. Click **Check Alerts** to scan your latest meter reading and bills for slab warnings or spikes. *(Demo accounts also see a **Send Test** button.)*
+4. On live accounts, click **Add Bill Details** to jump straight to Bill Decoder.
+5. Click outside the drawer, press `Esc`, or click `×` to close it.
 
 ---
 
-## 9. Account & Usage Analytics (`/account`)
+## 10. Ask MeterMind AI (Floating Chatbot)
 
-1. Go to **Account** in the menu.
-2. View your profile details, member-since date, and small analytics: **Meter Readings Logged**, **Tracked Appliances**, **Bills & Spike Alerts**, **Avg Monthly Bill**, and your **Energy Health Snapshot**.
-3. Click **Sign Out** whenever you want to log out or switch accounts.
+1. Click the circular chatbot icon in the bottom-right corner (it shows **"Ask MeterMind"** for 3 seconds on load, then shrinks to a compact icon).
+2. Tap a quick prompt or type any question in **English** or **Roman Urdu**.
+3. The AI gives short, simple, 1–2 line answers grounded in your actual units, remaining days, appliances, and solar forecast.
+
+---
+
+## 11. Account & Usage Analytics (`/account`)
+
+1. Go to **Account** to view your profile details, account type (**Standard Household** or **Demo Testing Account**), and small analytics:
+   - **Meter Readings Logged**
+   - **Tracked Appliances**
+   - **Bills & Spike Alerts**
+   - **Avg Monthly Bill**
+   - **Energy Health Snapshot** (200-unit slab bar & solar capacity)
+2. Click **Sign Out** to log out securely.

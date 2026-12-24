@@ -4,10 +4,12 @@ import { ArrowRight, PlugZap, Plus, Sparkles, Trash2, Zap } from 'lucide-react';
 import { useEnergy } from '../context/EnergyContext';
 import { Skeleton } from '../components/Skeleton';
 import {
+  PROTECTED_SLAB_LIMIT,
   calculateApplianceMonthlyKwh,
   estimateApplianceMonthlyPKR,
   formatPKR,
 } from '../utils/tariffCalc';
+import { TARIFF_CONFIG } from '../config/tariffConfig';
 
 const PRESETS = [
   { name: '1.5T Inverter AC', watts: 1350, hoursPerDay: 4, quantity: 1 },
@@ -23,22 +25,28 @@ export default function Appliances() {
   const [watts, setWatts] = useState('');
   const [hoursPerDay, setHoursPerDay] = useState('');
   const [quantity, setQuantity] = useState('1');
+  const [applianceError, setApplianceError] = useState('');
 
   const isUnprotected = metrics.status === 'danger';
 
-  const handleAdd = (e) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
     if (!name.trim() || !watts || !hoursPerDay) return;
-    addAppliance({
-      name,
-      watts: Number(watts),
-      hoursPerDay: Number(hoursPerDay),
-      quantity: Number(quantity) || 1,
-    });
-    setName('');
-    setWatts('');
-    setHoursPerDay('');
-    setQuantity('1');
+    setApplianceError('');
+    try {
+      await addAppliance({
+        name,
+        watts: Number(watts),
+        hoursPerDay: Number(hoursPerDay),
+        quantity: Number(quantity) || 1,
+      });
+      setName('');
+      setWatts('');
+      setHoursPerDay('');
+      setQuantity('1');
+    } catch (err) {
+      setApplianceError(err.message || 'Failed to add appliance.');
+    }
   };
 
   const previewKwh = calculateApplianceMonthlyKwh(
@@ -209,6 +217,12 @@ export default function Appliances() {
           </div>
         </form>
 
+        {applianceError && (
+          <p className="mt-3 rounded-xl border border-[#EF4444]/40 bg-[#68000A]/70 px-3.5 py-2 text-xs text-red-200">
+            {applianceError}
+          </p>
+        )}
+
         {previewKwh > 0 && (
           <p className="mt-3 text-xs text-slate-400">
             Live preview:{' '}
@@ -231,7 +245,7 @@ export default function Appliances() {
             Active Household Appliances ({appliances.length})
           </h2>
           <span className="text-xs text-slate-400 tabular-nums">
-            Slab budget: {metrics.totalApplianceMonthlyKwh} / 200 kWh
+            Slab budget: {metrics.totalApplianceMonthlyKwh} / {PROTECTED_SLAB_LIMIT} kWh
           </span>
         </div>
 
@@ -239,14 +253,18 @@ export default function Appliances() {
         <div className="mb-6 h-2 w-full overflow-hidden rounded-full bg-white/5">
           <div
             className={`h-full rounded-full transition-all ${
-              metrics.totalApplianceMonthlyKwh > 200
+              metrics.totalApplianceMonthlyKwh > PROTECTED_SLAB_LIMIT
                 ? 'bg-red-500'
-                : metrics.totalApplianceMonthlyKwh >= 150
+                : metrics.totalApplianceMonthlyKwh >=
+                  PROTECTED_SLAB_LIMIT * TARIFF_CONFIG.cautionThresholdRatio
                 ? 'bg-amber-500'
                 : 'bg-emerald-500'
             }`}
             style={{
-              width: `${Math.min(100, (metrics.totalApplianceMonthlyKwh / 200) * 100)}%`,
+              width: `${Math.min(
+                100,
+                (metrics.totalApplianceMonthlyKwh / PROTECTED_SLAB_LIMIT) * 100
+              )}%`,
             }}
           />
         </div>

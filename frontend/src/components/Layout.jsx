@@ -16,6 +16,7 @@ import AgentDrawer from './AgentDrawer';
 import NotificationBell from './NotificationBell';
 import { useEnergy } from '../context/EnergyContext';
 import { useAuth } from '../context/AuthContext';
+import { PROTECTED_SLAB_LIMIT } from '../utils/tariffCalc';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', mobileLabel: 'Home', Icon: LayoutDashboard },
@@ -124,7 +125,7 @@ export default function Layout() {
                   className="h-full rounded-full bg-[#10B981] transition-all"
                   style={{
                     width: metrics.hasReading
-                      ? `${Math.min(100, (metrics.unitsUsed / 200) * 100)}%`
+                      ? `${Math.min(100, (metrics.unitsUsed / PROTECTED_SLAB_LIMIT) * 100)}%`
                       : '0%',
                   }}
                 />
@@ -132,7 +133,9 @@ export default function Layout() {
               <div className="mt-2 flex items-center justify-between text-xs">
                 <span className="text-slate-400">Used</span>
                 <span className="tabular-nums font-bold text-white">
-                  {metrics.hasReading ? `${metrics.unitsUsed} / 200 kWh` : 'No reading'}
+                  {metrics.hasReading
+                    ? `${metrics.unitsUsed} / ${PROTECTED_SLAB_LIMIT} kWh`
+                    : 'No reading'}
                 </span>
               </div>
             </div>

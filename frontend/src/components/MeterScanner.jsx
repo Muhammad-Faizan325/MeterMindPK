@@ -4,7 +4,7 @@ import { scanMeterPhoto } from '../services/api';
 import { useEnergy } from '../context/EnergyContext';
 
 export default function MeterScanner({ isOpen, onClose }) {
-  const { currentReading, prevReading, billingDay, updateMeterReading } = useEnergy();
+  const { prevReading, billingDay, updateMeterReading } = useEnergy();
   const fileInputRef = useRef(null);
 
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -55,15 +55,13 @@ export default function MeterScanner({ isOpen, onClose }) {
       } else {
         throw new Error('Could not parse reading from response');
       }
-    } catch {
-      // Graceful demo fallback when backend or GEMINI_API_KEY is unavailable
-      const simulatedReading = (currentReading ?? 0) + 6;
-      setExtractedKwh(String(simulatedReading));
-      setScanMeta({
-        confidence: 94,
-        notes: 'Demo mode fallback — backend unreachable or API key not set.',
-        demoFallback: true,
-      });
+    } catch (err) {
+      if (!err.isCanceled) {
+        setError(
+          err.message ||
+            'Could not detect a clear electricity meter reading in this photo. Please upload a clearer photo.'
+        );
+      }
     } finally {
       setScanning(false);
     }

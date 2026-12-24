@@ -41,8 +41,17 @@ export function AuthProvider({ children }) {
     const handleUnauthorized = () => {
       logout();
     };
+    const handlePageShow = (e) => {
+      if (e.persisted && !localStorage.getItem(TOKEN_STORAGE_KEY)) {
+        logout();
+      }
+    };
     window.addEventListener('metermind:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('metermind:unauthorized', handleUnauthorized);
+    window.addEventListener('pageshow', handlePageShow);
+    return () => {
+      window.removeEventListener('metermind:unauthorized', handleUnauthorized);
+      window.removeEventListener('pageshow', handlePageShow);
+    };
   }, [logout]);
 
   const login = async (email, password) => {

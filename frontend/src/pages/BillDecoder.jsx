@@ -80,6 +80,7 @@ export default function BillDecoder() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [decodeError, setDecodeError] = useState('');
   const [decoded, setDecoded] = useState(null);
   const [summaryLang, setSummaryLang] = useState('en'); // 'en' | 'ur' | 'ur_script'
   const [copied, setCopied] = useState(false);
@@ -87,6 +88,7 @@ export default function BillDecoder() {
   // Bills Ledger State
   const [bills, setBills] = useState([]);
   const [billsLoading, setBillsLoading] = useState(false);
+  const [billsError, setBillsError] = useState('');
   const [locName, setLocName] = useState('Gulshan Home');
   const [locType, setLocType] = useState('Home');
   const [billMonth, setBillMonth] = useState('Dec 2026');
@@ -96,13 +98,16 @@ export default function BillDecoder() {
 
   const loadBills = async (signal) => {
     setBillsLoading(true);
+    setBillsError('');
     try {
       const res = await fetchBillsApi(signal);
       if (Array.isArray(res?.bills)) {
         setBills(res.bills);
       }
-    } catch {
-      // Ignore if offline
+    } catch (err) {
+      if (!err.isCanceled) {
+        setBillsError(err.message || 'Unable to load bills ledger.');
+      }
     } finally {
       setBillsLoading(false);
     }
@@ -129,11 +134,13 @@ export default function BillDecoder() {
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     setDecoded(null);
+    setDecodeError('');
   };
 
   const handleDecode = async () => {
     if (!selectedFile) return;
     setLoading(true);
+    setDecodeError('');
     const controller = new AbortController();
     try {
       const data = await scanBillPhoto(selectedFile, controller.signal);
@@ -148,10 +155,15 @@ export default function BillDecoder() {
           demoFallback: false,
         });
       } else {
-        throw new Error('Incomplete bill response');
+        throw new Error('Could not read a valid K-Electric bill from this image.');
       }
-    } catch {
-      setDecoded(DEMO_DECODED_BILL);
+    } catch (err) {
+      if (!err.isCanceled) {
+        setDecodeError(
+          err.message ||
+            'Could not read a valid K-Electric bill from this image. Please upload a clearer photo.'
+        );
+      }
     } finally {
       setLoading(false);
     }
@@ -302,6 +314,11 @@ export default function BillDecoder() {
                   </>
                 )}
               </button>
+              {decodeError && (
+                <p className="rounded-xl border border-[#EF4444]/40 bg-[#68000A]/70 px-3.5 py-2.5 text-xs text-red-200">
+                  {decodeError}
+                </p>
+              )}
             </div>
           )}
         </section>
@@ -581,6 +598,12 @@ export default function BillDecoder() {
             </button>
           </div>
         </form>
+
+        {billsError && (
+          <p className="mt-4 rounded-xl border border-[#EF4444]/40 bg-[#68000A]/70 px-3.5 py-2.5 text-xs text-red-200">
+            {billsError}
+          </p>
+        )}
 
         {/* Ledger Comparison List */}
         {billsLoading ? (

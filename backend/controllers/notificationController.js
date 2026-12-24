@@ -1,3 +1,4 @@
+const TARIFF_CONFIG = require('../config/tariffConfig');
 const connectDB = require('../config/db');
 const Notification = require('../models/Notification');
 const Reading = require('../models/Reading');
@@ -91,20 +92,21 @@ async function checkAndSendAlerts(req, res) {
     const candidates = [];
 
     if (latestReading) {
+      const limit = TARIFF_CONFIG.protectedSlabLimit;
       const unitsUsed = Math.max(
         0,
         latestReading.readingKwh - (latestReading.prevReading || 0)
       );
-      if (unitsUsed > 200) {
+      if (unitsUsed > limit) {
         candidates.push({
-          title: '200-Unit Slab Cliff Crossed',
+          title: `${limit}-Unit Slab Cliff Crossed`,
           message: `You are at ${unitsUsed} kWh. Shift heavy loads to solar immediately to limit unprotected KE charges.`,
           type: 'slab_warning',
         });
-      } else if (unitsUsed >= 140) {
+      } else if (unitsUsed >= TARIFF_CONFIG.watchThresholdUnits) {
         candidates.push({
-          title: `Slab Watch: ${unitsUsed} / 200 kWh Used`,
-          message: `Only ${200 - unitsUsed} kWh buffer left this cycle. Keep AC runtime trimmed to stay under Rs. 4,600.`,
+          title: `Slab Watch: ${unitsUsed} / ${limit} kWh Used`,
+          message: `Only ${limit - unitsUsed} kWh buffer left this cycle. Keep AC runtime trimmed to stay under Rs. ${TARIFF_CONFIG.tier2ApproxMaxBillPKR.toLocaleString('en-PK')}.`,
           type: 'slab_warning',
         });
       }
@@ -191,10 +193,14 @@ async function markOneRead(req, res) {
       return res.status(200).json({ updated: true, id });
     }
     await connectDB();
-    await Notification.findOneAndUpdate(
+    const updated = await Notification.findOneAndUpdate(
       { _id: id, userId: req.userId },
-      { $set: { isRead: true } }
+      { $set: { isRead: true } },
+      { new: true }
     );
+    if (!updated) {
+      return res.status(404).json({ error: 'Notification not found.' });
+    }
     return res.status(200).json({ updated: true, id });
   } catch (err) {
     console.error('markOneRead error:', err.message);
@@ -212,7 +218,10 @@ async function deleteNotification(req, res) {
       return res.status(200).json({ deleted: true, id });
     }
     await connectDB();
-    await Notification.findOneAndDelete({ _id: id, userId: req.userId });
+    const deleted = await Notification.findOneAndDelete({ _id: id, userId: req.userId });
+    if (!deleted) {
+      return res.status(404).json({ error: 'Notification not found.' });
+    }
     return res.status(200).json({ deleted: true, id });
   } catch (err) {
     console.error('deleteNotification error:', err.message);
