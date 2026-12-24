@@ -94,6 +94,7 @@ export default function CliffSimulator() {
     metrics.daysElapsed,
     metrics.unitsUsed,
     metrics.burnRate,
+    metrics.hasReading,
     extraAcHours,
     motorDays,
     solarOffsetPct,

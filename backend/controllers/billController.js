@@ -138,4 +138,5 @@ module.exports = {
   getBills,
   createBill,
   deleteBill,
+  annotateSpikes,
 };

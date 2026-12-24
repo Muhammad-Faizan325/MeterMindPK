@@ -10,6 +10,7 @@ import LoadShedding from './pages/LoadShedding';
 import Account from './pages/Account';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Landing from './pages/Landing';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated } = useAuth();
@@ -25,6 +26,14 @@ function PublicOnlyRoute({ children }) {
     return <Navigate to="/" replace />;
   }
   return children;
+}
+
+function HomeGate() {
+  const { isAuthenticated } = useAuth();
+  if (!isAuthenticated) {
+    return <Landing />;
+  }
+  return <Layout />;
 }
 
 export default function App() {
@@ -50,6 +59,10 @@ export default function App() {
               }
             />
 
+            <Route path="/" element={<HomeGate />}>
+              <Route index element={<Dashboard />} />
+            </Route>
+
             <Route
               path="/"
               element={
@@ -58,7 +71,6 @@ export default function App() {
                 </ProtectedRoute>
               }
             >
-              <Route index element={<Dashboard />} />
               <Route path="appliances" element={<Appliances />} />
               <Route path="solar" element={<SolarHub />} />
               <Route path="bill-decoder" element={<BillDecoder />} />
